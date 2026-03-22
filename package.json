@@ -1,0 +1,53 @@
+{
+  "name": "crankshaft",
+  "version": "0.1.0",
+  "description": "Continuous AI coding orchestrator — keeps Claude and Codex cranking out code while you sleep",
+  "type": "module",
+  "bin": {
+    "crankshaft": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/cli.js",
+    "lint": "eslint src/",
+    "clean": "rm -rf dist/"
+  },
+  "keywords": [
+    "ai",
+    "coding",
+    "orchestrator",
+    "claude",
+    "codex",
+    "tui",
+    "cli",
+    "autonomous"
+  ],
+  "author": "manojkur",
+  "license": "MIT",
+  "dependencies": {
+    "ink": "^5.2.0",
+    "react": "^18.3.1",
+    "sql.js": "^1.12.0",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0",
+    "chokidar": "^4.0.3",
+    "date-fns": "^4.1.0",
+    "glob": "^11.0.1",
+    "ink-text-input": "^6.0.0",
+    "ink-spinner": "^5.0.0",
+    "ink-select-input": "^6.0.0",
+    "figures": "^6.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.18",
+    "@types/node": "^22.13.0",
+    "@anthropic-ai/sdk": "^0.50.0",
+    "typescript": "^5.7.3",
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
