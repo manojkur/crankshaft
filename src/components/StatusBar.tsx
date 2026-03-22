@@ -8,7 +8,14 @@ interface StatusBarProps {
   totalCommits: number;
   isPaused: boolean;
   cycle: number;
+  planType: string;
 }
+
+const PLAN_LABELS: Record<string, string> = {
+  pro: "Pro",
+  max_5x: "Max 5x",
+  max_20x: "Max 20x",
+};
 
 function UsageBar({ percent }: { percent: number }) {
   const width = 20;
@@ -20,7 +27,7 @@ function UsageBar({ percent }: { percent: number }) {
   else if (percent >= 60) color = "yellow";
   else color = "green";
 
-  const bar = "█".repeat(filled) + "░".repeat(empty);
+  const bar = "\u2588".repeat(filled) + "\u2591".repeat(empty);
 
   return (
     <Text>
@@ -36,6 +43,7 @@ export function StatusBar({
   totalCommits,
   isPaused,
   cycle,
+  planType,
 }: StatusBarProps) {
   return (
     <Box
@@ -45,6 +53,14 @@ export function StatusBar({
       justifyContent="space-between"
       gap={2}
     >
+      {/* Plan type */}
+      <Box gap={1}>
+        <Text bold dimColor>
+          PLAN:
+        </Text>
+        <Text color="cyan">{PLAN_LABELS[planType] ?? planType}</Text>
+      </Box>
+
       {/* Usage meter */}
       <Box gap={1}>
         <Text bold dimColor>

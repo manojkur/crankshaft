@@ -12,6 +12,7 @@ const PLAN_LIMITS: Record<string, { tokensPerWindow: number }> = {
   pro: { tokensPerWindow: 5_000_000 },
   max_5x: { tokensPerWindow: 25_000_000 },
   max_20x: { tokensPerWindow: 100_000_000 },
+  team: { tokensPerWindow: 10_000_000 },
 };
 
 export interface UsageSnapshot {

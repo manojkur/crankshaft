@@ -5,6 +5,7 @@ import React from "react";
 import { App } from "./components/App.js";
 import { setup } from "./core/setup.js";
 import { getDb } from "./db/index.js";
+import { saveDb } from "./db/index.js";
 
 const program = new Command();
 
@@ -29,8 +30,18 @@ program
     "Pause agents when usage exceeds this percentage",
     "80",
   )
+  .option(
+    "--plan <type>",
+    "Anthropic plan type: pro, max_5x, max_20x",
+    "pro",
+  )
   .option("--claude-only", "Only use Claude Code CLI")
   .option("--codex-only", "Only use Codex CLI")
+  .option("--no-worktrees", "Disable git worktree isolation for agents")
+  .option("--no-auto-commit", "Disable auto-commit after task completion")
+  .option("--no-auto-push", "Disable auto-push after commits")
+  .option("--tmux", "Run agents in tmux sessions for persistence")
+  .option("--no-watch", "Disable file watcher for ~/.crankshaft/inbox/")
   .action(async (opts) => {
     const db = await getDb();
     const { unmount } = render(
@@ -38,8 +49,14 @@ program
         projectPath={opts.project}
         agentCount={parseInt(opts.agents, 10)}
         usageLimit={parseInt(opts.usageLimit, 10)}
+        planType={opts.plan}
         claudeOnly={opts.claudeOnly ?? false}
         codexOnly={opts.codexOnly ?? false}
+        useWorktrees={opts.worktrees ?? true}
+        autoCommitEnabled={opts.autoCommit ?? true}
+        autoPushEnabled={opts.autoPush ?? true}
+        useTmux={opts.tmux ?? false}
+        watchInbox={opts.watch ?? true}
         db={db}
       />,
     );
@@ -72,6 +89,7 @@ program
       `INSERT INTO instructions (message, priority, status) VALUES (?, ?, 'pending')`,
       [message, opts.priority],
     );
+    saveDb(db);
     console.log(`Instruction queued: "${message}" [${opts.priority}]`);
   });
 

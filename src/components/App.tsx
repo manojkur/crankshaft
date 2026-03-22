@@ -14,8 +14,14 @@ interface AppProps {
   projectPath: string;
   agentCount: number;
   usageLimit: number;
+  planType: string;
   claudeOnly: boolean;
   codexOnly: boolean;
+  useWorktrees: boolean;
+  autoCommitEnabled: boolean;
+  autoPushEnabled: boolean;
+  useTmux: boolean;
+  watchInbox: boolean;
   db: Database;
 }
 
@@ -25,15 +31,33 @@ export function App({
   projectPath,
   agentCount,
   usageLimit,
+  planType,
   claudeOnly,
   codexOnly,
+  useWorktrees,
+  autoCommitEnabled,
+  autoPushEnabled,
+  useTmux,
+  watchInbox,
   db,
 }: AppProps) {
   const { exit } = useApp();
   const [orchestrator] = useState(
     () =>
       new Orchestrator(
-        { projectPath, agentCount, usageLimit, claudeOnly, codexOnly },
+        {
+          projectPath,
+          agentCount,
+          usageLimit,
+          claudeOnly,
+          codexOnly,
+          planType,
+          useWorktrees,
+          autoCommitEnabled,
+          autoPushEnabled,
+          useTmux,
+          watchInbox,
+        },
         db,
       ),
   );
@@ -45,7 +69,10 @@ export function App({
   useEffect(() => {
     orchestrator.on("state", (s: OrchestratorState) => setState(s));
     orchestrator.on("log", (msg: string) => {
-      setLogs((prev) => [...prev.slice(-100), `[${new Date().toLocaleTimeString()}] ${msg}`]);
+      setLogs((prev) => [
+        ...prev.slice(-100),
+        `[${new Date().toLocaleTimeString()}] ${msg}`,
+      ]);
     });
     orchestrator.on("agentEvent", (event: AgentEvent) => {
       setAgentEvents((prev) => [...prev.slice(-200), event]);
@@ -123,6 +150,13 @@ export function App({
         <Text color={state?.isPaused ? "yellow" : "green"}>
           {state?.isPaused ? " PAUSED " : " RUNNING "}
         </Text>
+        <Text dimColor> | plan: {state?.planType ?? planType} </Text>
+        {state?.worktrees && state.worktrees.size > 0 && (
+          <Text dimColor> | worktrees: {state.worktrees.size} </Text>
+        )}
+        {state?.watcherActive && (
+          <Text dimColor> | inbox: on </Text>
+        )}
       </Box>
 
       {/* Tab bar */}
@@ -176,10 +210,7 @@ export function App({
           paddingX={1}
         >
           {activePanel === "agents" && (
-            <AgentPanel
-              agents={state?.agents ?? []}
-              events={agentEvents}
-            />
+            <AgentPanel agents={state?.agents ?? []} events={agentEvents} />
           )}
           {activePanel === "review" && (
             <ReviewQueue db={db} onAction={handleReviewAction} />
@@ -208,7 +239,9 @@ export function App({
               </Text>
             ))}
             {logs.length === 0 && (
-              <Text dimColor>No activity yet. Press [r] to run next task.</Text>
+              <Text dimColor>
+                No activity yet. Press [r] to run next task.
+              </Text>
             )}
           </Box>
         </Box>
@@ -221,6 +254,7 @@ export function App({
         totalCommits={state?.totalCommits ?? 0}
         isPaused={state?.isPaused ?? false}
         cycle={state?.currentCycle ?? 0}
+        planType={state?.planType ?? planType}
       />
 
       {/* Help bar */}
